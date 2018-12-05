@@ -39,8 +39,8 @@ int main()
 using namespace manif;
 
 template <typename DerivedA, typename DerivedB>
-void ominusSquareNorm(const LieGroupBase<DerivedA>& g0, const LieGroupBase<DerivedB>& g1)
+void ominusSquaredNorm(const LieGroupBase<DerivedA>& g0, const LieGroupBase<DerivedB>& g1)
 {
-  return (g0-g1).coeffs().norm();
+  return (g0-g1).coeffs().squaredNorm();
 }
 ```
