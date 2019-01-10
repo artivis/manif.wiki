@@ -4,7 +4,8 @@ They are:
 2. Cubic interpolation
 3. CN-smooth interpolation
 
-A brief usage example is shown in [`examples/se2_interpolation.cpp`](../blob/devel/examples/se2_interpolation.cpp), which produces the following results:
+A brief usage example is shown in [`examples/se2_interpolation.cpp`](../blob/devel/examples/se2_interpolation.cpp).  
+In this example, `k` points in SE2 are generated on a 8-shaped curve (large blue arrows). Between consecutive points, `p` new points are interpolated (in `]0,1[`, smaller red arrows). The results for each interpolation algorithm is shown in the following figures:
 
 [[images/se2_interp_slerp.png]]  
 [[images/se2_interp_cubic.png]]  
