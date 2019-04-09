@@ -1,10 +1,135 @@
-`manif` is Ceres-compliant.  
-It relies on ceres auto-differentiation (ceres::jet) to compute the Jacobian matrix.
+## Ceres
 
-## Small example
+While the `manif` package differentiates Jacobians with respect to a
+local perturbation on the tangent space, many non-linear solvers
+(including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
+with respect to the underlying representation vector of the group element
+(e.g. wrt the quaternion parameters vector
+for <img src="https://latex.codecogs.com/png.latex?SO^3"/>).
 
-This example highlights how to use the predefined Ceres helper classes available with `manif`.  
-In this example, we compute an average point from 4 points in SE2.
+Considering,  
+
+<img src="https://latex.codecogs.com/png.latex?\mathcal{X}"/> group element (e.g. S3),  
+<img src="https://latex.codecogs.com/png.latex?{\bf r}"/> representation vector of group element (e.g. quaternion's parameters),  
+<img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/> an operation on manifold.
+
+one is interested in computing the Jacobian
+
+<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;f(\mathcal{X})}{\delta\mathcal{X}}=\lim_{\varphi\to0}\frac{&space;f(\mathcal{X}\oplus\varphi)\ominus&space;f(\mathcal{X})}{\varphi}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta&space;f(\mathcal{X})}{\delta\mathcal{X}}=\lim_{\varphi\to0}\frac{f(\mathcal{X}\oplus\varphi)\ominus&space;f(\mathcal{X})}{\varphi},&space;(1)"/></a></center>&nbsp;
+
+the **Jacobian of <img src="https://latex.codecogs.com/png.latex?f(\mathcal{X})"/>
+with respect to a perturbation on the tangent space**, so that the
+state update happens on the manifold tangent space.
+
+In Ceres' framework, the computation of this Jacobian is decoupled
+in two folds as explained hereafter.  
+The following terminology should sounds familiar to Ceres users.
+
+Ceres [`CostFunction`](http://ceres-solver.org/nnls_modeling.html#costfunction)
+is the class representing and implementing a function
+<img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/>.  
+It produces the Jacobian(s) (analytic or autodiff) of the form,
+
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf h)-f(\mathcal{X})}{\mathbf h}.&space;(2)"/></a></center>&nbsp;
+
+In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
+
+```cpp
+Eigen::Quaterniond my_state;
+
+ceres::Problem::Options problem_options;
+ceres::Problem problem(problem_options);
+
+// Add the state to Ceres problem
+problem->AddParameterBlock(my_state.data(), 4);
+
+// Associate a LocalParameterization to the state vector
+problem_->SetParameterization(my_state.data(),
+                              new EigenQuaternionParameterization() );
+```
+
+The `LocalParameterization` class (and derived) performs the
+<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\varphi"/>
+operation. While the function operates for any <img src="https://latex.codecogs.com/png.latex?\mathbf\varphi"/>, its Jacobian is evaluated for
+<img src="https://latex.codecogs.com/png.latex?\varphi = 0"/>
+thus providing the Jacobian (analytical or autodiff) in the form,
+
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}&space;(3)"/></a></center>&nbsp;
+
+Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
+`Ceres` internally computes `(1)` the following way,
+
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf r}\times\frac{\delta\mathbf r}{\delta\mathbf\mathcal{X}}"/></a></center>
+
+Voila.
+
+The intermediate Jacobians that `Ceres` requires are **not** available in `manif`
+since it provide directly the final Jacobian detailed in `(1)`.
+
+However, one still wants to use `manif` with his `Ceres`-based project.
+For this reason, `manif` is compliant with [Ceres](http://ceres-solver.org/)
+auto-differentiation and the
+[`ceres::Jet`](http://ceres-solver.org/automatic_derivatives.html#dual-numbers-jets) type
+to compute the Jacobian matrix.
+
+Below are presented two small examples illustrating how `manif` can be used
+with `Ceres`.
+
+## Example : A group-abstract `LocalParameterization`
+
+Is shown here how one can use `manif` to implement a
+`ceres::LocalParameterization`-compatible class
+that does the
+<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\varphi"/>
+for any group implemented in `manif` passed as a template parameter.
+
+```cpp
+template <typename _LieGroup>
+class CeresLocalParameterization
+{
+  using LieGroup = _LieGroup;
+  using Tangent  = typename _LieGroup::Tangent;
+
+  template <typename _Scalar>
+  using LieGroupTemplate = typename LieGroup::template LieGroupTemplate<_Scalar>;
+
+  template <typename _Scalar>
+  using TangentTemplate = typename Tangent::template TangentTemplate<_Scalar>;
+
+public:
+
+  CeresLocalParameterizationFunctor() = default;
+  virtual ~CeresLocalParameterizationFunctor() = default;
+
+  template<typename T>
+  bool operator()(const T* state_raw,
+                  const T* delta_raw,
+                  T* state_plus_delta_raw) const
+  {
+    const Eigen::Map<const LieGroupTemplate<T>> state(state_raw);
+    const Eigen::Map<const TangentTemplate<T>>  delta(delta_raw);
+
+    Eigen::Map<LieGroupTemplate<T>> state_plus_delta(state_plus_delta_raw);
+
+    state_plus_delta = state + delta;
+
+    return true;
+  }
+};
+//
+...
+// Some typedef helpers
+using CeresLocalParameterizationSO2 = CeresLocalParameterizationFunctor<SO2d>;
+using CeresLocalParameterizationSE2 = CeresLocalParameterizationFunctor<SE2d>;
+using CeresLocalParameterizationSO3 = CeresLocalParameterizationFunctor<SO3d>;
+using CeresLocalParameterizationSE3 = CeresLocalParameterizationFunctor<SE3d>;
+```
+
+## Example : Ceres Autodiff
+
+This example highlights the use of the predefined `Ceres`
+helper classes available with `manif`.  
+In this example, we compute an average point from 4 points in `SE2`.
 
 ```cpp
 // Tell ceres not to take ownership of the raw pointers
@@ -15,7 +140,7 @@ problem_options.local_parameterization_ownership = ceres::DO_NOT_TAKE_OWNERSHIP;
 ceres::Problem problem(problem_options);
 
 // We use a first manif helper that creates a ceres cost-function.
-// The cost function computes the distance between 
+// The cost function computes the distance between
 // the desired state and the current state
 
 // Create 4 objectives which are 'close' in SE2.
