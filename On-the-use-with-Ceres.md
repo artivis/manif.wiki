@@ -10,7 +10,7 @@ for <img src="https://latex.codecogs.com/png.latex?SO^3"/>).
 Considering,  
 
 <img src="https://latex.codecogs.com/png.latex?\mathcal{X}"/> group element (e.g. S3),  
-<img src="https://latex.codecogs.com/png.latex?{\bf r}"/> representation vector of group element (e.g. quaternion's parameters),  
+<img src="https://latex.codecogs.com/png.latex?\bf&space;r"/> representation vector of group element (e.g. quaternion's parameters),  
 <img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/> an operation on manifold.
 
 one is interested in computing the Jacobian
@@ -30,7 +30,7 @@ is the class representing and implementing a function
 <img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/>.  
 It produces the Jacobian(s) (analytic or autodiff) of the form,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf h)-f(\mathcal{X})}{\mathbf h}.&space;(2)"/></a></center>&nbsp;
+<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
 
 In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
 
@@ -59,7 +59,7 @@ thus providing the Jacobian (analytical or autodiff) in the form,
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
 `Ceres` internally computes `(1)` the following way,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf r}\times\frac{\delta\mathbf r}{\delta\mathbf\mathcal{X}}"/></a></center>
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf&space;r}\times\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}"/></a></center>
 
 Voila.
 
