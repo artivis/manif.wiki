@@ -51,15 +51,15 @@ problem_->SetParameterization(my_state.data(),
 The `LocalParameterization` class (and derived) performs the
 <img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\varphi"/>
 operation. While the function operates for any <img src="https://latex.codecogs.com/png.latex?\mathbf\varphi"/>, its Jacobian is evaluated for
-<img src="https://latex.codecogs.com/png.latex?\varphi = 0"/>
+<img src="https://latex.codecogs.com/png.latex?\varphi=0"/>
 thus providing the Jacobian (analytical or autodiff) in the form,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}&space;(3)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}.&space;(3)"/></a></center>&nbsp;
 
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
 `Ceres` internally computes `(1)` the following way,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf&space;r}\times\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}"/></a></center>
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf&space;r}\times\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}.&space;(4)"/></a></center>
 
 Voila.
 
