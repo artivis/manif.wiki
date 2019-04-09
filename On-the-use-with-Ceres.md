@@ -30,7 +30,7 @@ is the class representing and implementing a function
 <img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/>.  
 It produces the Jacobian(s) (analytic or autodiff) of the form,
 
-<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
+<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf&space;h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf&space;h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
 
 In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
 
@@ -54,7 +54,7 @@ operation. While the function operates for any <img src="https://latex.codecogs.
 <img src="https://latex.codecogs.com/png.latex?\varphi = 0"/>
 thus providing the Jacobian (analytical or autodiff) in the form,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}&space;(3)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}&space;(3)"/></a></center>&nbsp;
 
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
 `Ceres` internally computes `(1)` the following way,
