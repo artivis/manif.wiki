@@ -5,11 +5,11 @@ local perturbation on the tangent space, many non-linear solvers
 (including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
 with respect to the underlying representation vector of the group element
 (e.g. wrt the quaternion parameters vector
-for <img src="https://latex.codecogs.com/png.latex?SO^3"/>).
+for <img src="https://latex.codecogs.com/png.latex?SO(3)"/>).
 
 Considering,  
 
-<img src="https://latex.codecogs.com/png.latex?\bf&space;x"/> a group element (e.g. S3),  
+<img src="https://latex.codecogs.com/png.latex?\bf&space;x"/> a group element (e.g. of SO(3)),  
 <img src="https://latex.codecogs.com/png.latex?\omega"/> the vector tangent to the group at <img src="https://latex.codecogs.com/png.latex?\bf&space;x"/>,  
 <img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/> an error function,
 
