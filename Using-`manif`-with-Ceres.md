@@ -5,23 +5,23 @@ local perturbation on the tangent space, many non-linear solvers
 (including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
 with respect to the underlying representation vector of the group element
 (e.g. wrt the quaternion parameters vector
-for <img src="https://latex.codecogs.com/png.latex?SO(3)"/>).
+for <img src="https://latex.codecogs.com/svg.latex?SO(3)"/>).
 
 Considering,  
 
-<img src="https://latex.codecogs.com/png.latex?\bf&space;x"/> a group element (e.g. of SO(3)),  
-<img src="https://latex.codecogs.com/png.latex?\omega"/> the vector tangent to the group at <img src="https://latex.codecogs.com/png.latex?\bf&space;x"/>,  
-<img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/> an error function,
+<img src="https://latex.codecogs.com/svg.latex?\bf&space;x"/>: a group element (e.g. of SO(3)),  
+<img src="https://latex.codecogs.com/svg.latex?\delta\bf&space;x"/>: the error vector, defined tangent to the group at <img src="https://latex.codecogs.com/svg.latex?\bf&space;x"/>,  
+<img src="https://latex.codecogs.com/svg.latex?{\bf&space;e}=f({\bf&space;x+\delta\bf&space;x})"/>: an error function,
 
 one is interested in linearizing the error function,
 
-<p align="center"><img src="https://latex.codecogs.com/png.latex?f({\bf&space;x\oplus\omega})\approx{\bf&space;e}+{\bf&space;J}_{\omega}^{e}~\omega&space;."/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?f({\bf&space;x\oplus\delta\bf&space;x})\approx{\bf&space;e}+{\bf&space;J}_{\delta\bf&space;x}^{e}~\delta\bf&space;x&space;."/></a></center>&nbsp;
 
 Therefore we have to compute the Jacobian
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{e}=\frac{\delta{\bf&space;e}}{\delta{\bf&space;x}}=\frac{\delta&space;f({\bf&space;x})}{\delta{\bf&space;x}}=\lim_{\omega\to0}\frac{f({\bf&space;x}\oplus\omega)\ominus&space;f({\bf&space;x})}{\omega},&space;(1)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{e}=\frac{\partial{\bf&space;e}}{\partial{\bf&space;x}}=\frac{\partial&space;f({\bf&space;x})}{\partial{\bf&space;x}}=\lim_{\delta\bf&space;x\to0}\frac{f({\bf&space;x}\oplus\delta\bf&space;x)\ominus&space;f({\bf&space;x})}{\delta\bf&space;x},&space;(1)"/></a></center>&nbsp;
 
-that is, **the Jacobian of <img src="https://latex.codecogs.com/png.latex?f({\bf&space;x})"/>
+that is, **the Jacobian of <img src="https://latex.codecogs.com/svg.latex?f({\bf&space;x})"/>
 with respect to a perturbation on the tangent space**.
 With this, the
 state update is computed on the manifold's tangent space.
@@ -32,7 +32,7 @@ The following terminology should sound familiar to Ceres users.
 
 Ceres [`CostFunction`](http://ceres-solver.org/nnls_modeling.html#costfunction)
 is the class representing and implementing a function
-<img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/>, e.g.
+<img src="https://latex.codecogs.com/svg.latex?{\bf&space;e}=f({\bf&space;x})"/>, e.g.
 
 ```cpp
 class QuadraticCostFunction : public ceres::SizedCostFunction<1, 1> {
@@ -55,7 +55,7 @@ class QuadraticCostFunction : public ceres::SizedCostFunction<1, 1> {
 
 It produces the Jacobian,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{{\bf&space;x}\oplus\omega}^{e}=\frac{\delta{\bf&space;e}}{\delta({\bf&space;x}\oplus\omega)}=\lim_{\mathbf&space;h\to0}\frac{&space;f({\bf&space;x}+\mathbf&space;h)-f({\bf&space;x})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{{\bf&space;x}\oplus\delta\bf&space;x}^{e}=\frac{\partial{\bf&space;e}}{\partial({\bf&space;x}\oplus\delta\bf&space;x)}=\lim_{\mathbf&space;h\to0}\frac{&space;f({\bf&space;x}+\mathbf&space;h)-f({\bf&space;x})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
 
 In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
 
@@ -75,17 +75,17 @@ problem_->SetParameterization(my_state.data(),
 
 The `LocalParameterization` class (and derived) performs the state update step
 of the optimization - the
-<img src="https://latex.codecogs.com/png.latex?{\bf&space;x}\oplus\mathbf\omega"/>
-operation. While the function operates for any <img src="https://latex.codecogs.com/png.latex?\mathbf\omega"/>, its Jacobian is evaluated for
-<img src="https://latex.codecogs.com/png.latex?\omega=0"/>
+<img src="https://latex.codecogs.com/svg.latex?{\bf&space;x}\oplus\delta\bf&space;x"/>
+operation. While the function operates for any <img src="https://latex.codecogs.com/svg.latex?\mathbf\delta\bf&space;x"/>, its Jacobian is evaluated for
+<img src="https://latex.codecogs.com/svg.latex?\delta\bf&space;x=0"/>
 thus providing the Jacobian,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{{\bf&space;x}\oplus\omega}=\frac{\delta({\bf&space;x}\oplus\omega)}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&space;x}\oplus(\omega+\delta\omega)-{\bf&space;x}\oplus\mathbf\omega}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&space;x}\oplus\delta\omega-{\bf&space;x}}{\delta\omega}.&space;(3)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{{\bf&space;x}\oplus\delta\bf&space;x}=\frac{\partial({\bf&space;x}\oplus\delta\bf&space;x)}{\partial\delta\bf&space;x}=\lim_{\delta\bf&space;x\to0}\frac{{\bf&space;x}\oplus(\delta\bf&space;x+\delta\bf&space;x)-{\bf&space;x}\oplus\mathbf\delta\bf&space;x}{\delta\bf&space;x}=\lim_{\delta\bf&space;x\to0}\frac{{\bf&space;x}\oplus\delta\bf&space;x-{\bf&space;x}}{\delta\bf&space;x}.&space;(3)"/></a></center>&nbsp;
 
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
 `Ceres` internally computes `(1)` with the following product,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{e}={\bf&space;J}_{{\bf&space;x}\oplus\omega}^{e}\time{\bf&space;J}_{\omega}^{{\bf&space;x}\oplus\omega}.&space;(4)"/></a></center>
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{e}={\bf&space;J}_{{\bf&space;x}\oplus\delta\bf&space;x}^{e}\time{\bf&space;J}_{\delta\bf&space;x}^{{\bf&space;x}\oplus\delta\bf&space;x}.&space;(4)"/></a></center>
 
 Voila.
 
@@ -106,7 +106,7 @@ with `Ceres`.
 Is shown here how one can implement a
 `ceres::LocalParameterization`-derived class using `manif`,
 that does the
-<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\omega"/>
+<img src="https://latex.codecogs.com/svg.latex?\mathbf\mathcal{X}\oplus\mathbf\delta\bf&space;x"/>
 for any group implemented in `manif` passed as a template parameter.
 
 ```cpp
