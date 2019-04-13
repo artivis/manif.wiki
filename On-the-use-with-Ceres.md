@@ -102,8 +102,8 @@ with `Ceres`.
 
 ## Example : A group-abstract `LocalParameterization`
 
-Is shown here how one can use `manif` to implement a
-`ceres::LocalParameterization`-compatible class
+Is shown here how one can implement a
+`ceres::LocalParameterization`-derived class using `manif`,
 that does the
 <img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\omega"/>
 for any group implemented in `manif` passed as a template parameter.
@@ -150,7 +150,7 @@ using CeresLocalParameterizationSO3 = CeresLocalParameterizationFunctor<SO3d>;
 using CeresLocalParameterizationSE3 = CeresLocalParameterizationFunctor<SE3d>;
 ```
 
-## Example : Ceres Autodiff
+## Example : A small Ceres problem
 
 This example highlights the use of the predefined `Ceres`
 helper classes available with `manif`.  
