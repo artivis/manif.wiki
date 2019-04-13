@@ -9,15 +9,19 @@ for <img src="https://latex.codecogs.com/png.latex?SO^3"/>).
 
 Considering,  
 
-<img src="https://latex.codecogs.com/png.latex?\mathcal{X}"/> group element (e.g. S3),  
-<img src="https://latex.codecogs.com/png.latex?\bf&space;r"/> representation vector of group element (e.g. quaternion's parameters),  
-<img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/> an operation on manifold.
+<img src="https://latex.codecogs.com/png.latex?\bf&space;x"/> a group element (e.g. S3),  
+<img src="https://latex.codecogs.com/png.latex?\omega"/> the vector tangent to the group at <img src="https://latex.codecogs.com/png.latex?\bf&space;x"/>,  
+<img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/> an error function,
 
-one is interested in computing the Jacobian
+one is interested in expressing the Taylor serie of the error function,
 
-<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;f(\mathcal{X})}{\delta\mathcal{X}}=\lim_{\varphi\to0}\frac{&space;f(\mathcal{X}\oplus\varphi)\ominus&space;f(\mathcal{X})}{\varphi}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta&space;f(\mathcal{X})}{\delta\mathcal{X}}=\lim_{\varphi\to0}\frac{f(\mathcal{X}\oplus\varphi)\ominus&space;f(\mathcal{X})}{\varphi},&space;(1)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/png.latex?f({\bf&space;x\oplus\omega})\approx{\bf&space;e}+{\bf&space;J}_{\omega}^{e}~\omega&space;."/></a></center>&nbsp;
 
-the **Jacobian of <img src="https://latex.codecogs.com/png.latex?f(\mathcal{X})"/>
+Therefore we have to compute the Jacobian
+
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{e}=\frac{\delta{\bf&space;e}}{\delta{\bf&space;x}}=\frac{\delta&space;f({\bf&space;x})}{\delta{\bf&space;x}}=\lim_{\omega\to0}\frac{f({\bf&space;x}\oplus\omega)\ominus&space;f({\bf&space;x})}{\omega},&space;(1)"/></a></center>&nbsp;
+
+the **Jacobian of <img src="https://latex.codecogs.com/png.latex?f({\bf&space;x})"/>
 with respect to a perturbation on the tangent space**, so that the
 state update happens on the manifold tangent space.
 
@@ -27,10 +31,30 @@ The following terminology should sounds familiar to Ceres users.
 
 Ceres [`CostFunction`](http://ceres-solver.org/nnls_modeling.html#costfunction)
 is the class representing and implementing a function
-<img src="https://latex.codecogs.com/png.latex?\mathcal{Y}=f(\mathcal{X})"/>.  
-It produces the Jacobian(s) (analytic or autodiff) of the form,
+<img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/>, e.g.
 
-<p align="center"><a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf&space;h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}" target="_blank"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta&space;\mathcal{Y}}{\delta\mathbf&space;r}=\lim_{\mathbf&space;h\to0}\frac{&space;f(\mathcal{X}+\mathbf&space;h)-f(\mathcal{X})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
+```cpp
+class QuadraticCostFunction : public ceres::SizedCostFunction<1, 1> {
+ public:
+  virtual ~QuadraticCostFunction() {}
+  virtual bool Evaluate(double const* const* parameters,
+                        double* residuals,
+                        double** jacobians) const {
+    const double x = parameters[0][0];
+    residuals[0] = 10 - x;
+
+    // Compute the Jacobian if asked for.
+    if (jacobians != NULL && jacobians[0] != NULL) {
+      jacobians[0][0] = -1;
+    }
+    return true;
+  }
+};
+```
+
+It produces the Jacobian,
+
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{{\bf&space;x}\oplus\omega}^{e}=\frac{\delta{\bf&space;e}}{\delta({\bf&space;x}\oplus\omega)}=\lim_{\mathbf&space;h\to0}\frac{&space;f({\bf&space;x}+\mathbf&space;h)-f({\bf&space;x})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
 
 In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
 
@@ -48,29 +72,30 @@ problem_->SetParameterization(my_state.data(),
                               new EigenQuaternionParameterization() );
 ```
 
-The `LocalParameterization` class (and derived) performs the
-<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\varphi"/>
-operation. While the function operates for any <img src="https://latex.codecogs.com/png.latex?\mathbf\varphi"/>, its Jacobian is evaluated for
-<img src="https://latex.codecogs.com/png.latex?\varphi=0"/>
-thus providing the Jacobian (analytical or autodiff) in the form,
+The `LocalParameterization` class (and derived) performs the state update step
+of the optimization - the
+<img src="https://latex.codecogs.com/png.latex?{\bf&space;x}\oplus\mathbf\omega"/>
+operation. While the function operates for any <img src="https://latex.codecogs.com/png.latex?\mathbf\omega"/>, its Jacobian is evaluated for
+<img src="https://latex.codecogs.com/png.latex?\omega=0"/>
+thus providing the Jacobian,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}=\lim_{\varphi\to0}\frac{g(\mathbf\mathcal{X}\oplus\varphi)\ominus&space;f(\mathbf\mathcal{X})}{\varphi}.&space;(3)"/></a></center>&nbsp;
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{{\bf&space;x}\oplus\omega}=\frac{\delta({\bf&space;x}\oplus\omega)}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&space;x}\oplus(\omega+\delta\omega)-{\bf&space;x}\oplus\mathbf\omega}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&space;x}\oplus\delta\omega-{\bf&space;x}}{\delta\omega}.&space;(3)"/></a></center>&nbsp;
 
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
-`Ceres` internally computes `(1)` the following way,
+`Ceres` internally computes `(1)` with the following product,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?\frac{\delta\mathcal{Y}}{\delta\mathcal{X}}=\frac{\delta\mathcal{Y}}{\delta\mathbf&space;r}\times\frac{\delta\mathbf&space;r}{\delta\mathbf\mathcal{X}}.&space;(4)"/></a></center>
+<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{e}={\bf&space;J}_{{\bf&space;x}\oplus\omega}^{e}\time{\bf&space;J}_{\omega}^{{\bf&space;x}\oplus\omega}.&space;(4)"/></a></center>
 
 Voila.
 
-The intermediate Jacobians that `Ceres` requires are **not** available in `manif`
+The intermediate Jacobians (2-3) that `Ceres` requires are **not** available in `manif`
 since it provide directly the final Jacobian detailed in `(1)`.
 
 However, one still wants to use `manif` with his `Ceres`-based project.
-For this reason, `manif` is compliant with [Ceres](http://ceres-solver.org/)
+For this reason, `manif` is compliant with `Ceres`
 auto-differentiation and the
 [`ceres::Jet`](http://ceres-solver.org/automatic_derivatives.html#dual-numbers-jets) type
-to compute the Jacobian matrix.
+to compute (2-3).
 
 Below are presented two small examples illustrating how `manif` can be used
 with `Ceres`.
@@ -80,7 +105,7 @@ with `Ceres`.
 Is shown here how one can use `manif` to implement a
 `ceres::LocalParameterization`-compatible class
 that does the
-<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\varphi"/>
+<img src="https://latex.codecogs.com/png.latex?\mathbf\mathcal{X}\oplus\mathbf\omega"/>
 for any group implemented in `manif` passed as a template parameter.
 
 ```cpp
