@@ -13,7 +13,7 @@ Considering,
 <img src="https://latex.codecogs.com/png.latex?\omega"/> the vector tangent to the group at <img src="https://latex.codecogs.com/png.latex?\bf&space;x"/>,  
 <img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/> an error function,
 
-one is interested in expressing the Taylor serie of the error function,
+one is interested in expressing the Taylor series of the error function,
 
 <p align="center"><img src="https://latex.codecogs.com/png.latex?f({\bf&space;x\oplus\omega})\approx{\bf&space;e}+{\bf&space;J}_{\omega}^{e}~\omega&space;."/></a></center>&nbsp;
 
@@ -25,9 +25,9 @@ the **Jacobian of <img src="https://latex.codecogs.com/png.latex?f({\bf&space;x}
 with respect to a perturbation on the tangent space**, so that the
 state update happens on the manifold tangent space.
 
-In Ceres' framework, the computation of this Jacobian is decoupled
+In Ceres framework, the computation of this Jacobian is decoupled
 in two folds as explained hereafter.  
-The following terminology should sounds familiar to Ceres users.
+The following terminology should sound familiar to Ceres users.
 
 Ceres [`CostFunction`](http://ceres-solver.org/nnls_modeling.html#costfunction)
 is the class representing and implementing a function
