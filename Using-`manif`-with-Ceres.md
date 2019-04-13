@@ -1,6 +1,6 @@
 ## Ceres
 
-While the `manif` package differentiates Jacobians with respect to a
+While the `manif` package computes Jacobians by differentiating with respect to a
 local perturbation on the tangent space, many non-linear solvers
 (including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
 with respect to the underlying representation vector of the group element
@@ -13,7 +13,7 @@ Considering,
 <img src="https://latex.codecogs.com/png.latex?\omega"/> the vector tangent to the group at <img src="https://latex.codecogs.com/png.latex?\bf&space;x"/>,  
 <img src="https://latex.codecogs.com/png.latex?{\bf&space;e}=f({\bf&space;x})"/> an error function,
 
-one is interested in expressing the Taylor series of the error function,
+one is interested in linearizing the error function,
 
 <p align="center"><img src="https://latex.codecogs.com/png.latex?f({\bf&space;x\oplus\omega})\approx{\bf&space;e}+{\bf&space;J}_{\omega}^{e}~\omega&space;."/></a></center>&nbsp;
 
@@ -21,11 +21,12 @@ Therefore we have to compute the Jacobian
 
 <p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\omega}^{e}=\frac{\delta{\bf&space;e}}{\delta{\bf&space;x}}=\frac{\delta&space;f({\bf&space;x})}{\delta{\bf&space;x}}=\lim_{\omega\to0}\frac{f({\bf&space;x}\oplus\omega)\ominus&space;f({\bf&space;x})}{\omega},&space;(1)"/></a></center>&nbsp;
 
-the **Jacobian of <img src="https://latex.codecogs.com/png.latex?f({\bf&space;x})"/>
-with respect to a perturbation on the tangent space**, so that the
-state update happens on the manifold tangent space.
+that is, **the Jacobian of <img src="https://latex.codecogs.com/png.latex?f({\bf&space;x})"/>
+with respect to a perturbation on the tangent space**.
+With this, the
+state update is computed on the manifold's tangent space.
 
-In Ceres framework, the computation of this Jacobian is decoupled
+In the Ceres framework, the computation of this Jacobian is decoupled
 in two folds as explained hereafter.  
 The following terminology should sound familiar to Ceres users.
 
