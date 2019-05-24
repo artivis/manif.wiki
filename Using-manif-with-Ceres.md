@@ -1,6 +1,6 @@
 ## Ceres
 
-While the `manif` package computes Jacobians by differentiating with respect to a
+While the **manif** package computes Jacobians by differentiating with respect to a
 local perturbation on the tangent space, many non-linear solvers
 (including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
 with respect to the underlying representation vector of the group element
@@ -89,7 +89,7 @@ Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluat
 
 Voila.
 
-The intermediate Jacobians (2-3) that `Ceres` requires are **not** available in `manif`
+The intermediate Jacobians (2-3) that `Ceres` requires are **not** available in **manif**
 since it provide directly the final Jacobian detailed in `(1)`.
 
 However, one still wants to use `manif` with his `Ceres`-based project.
@@ -98,16 +98,16 @@ auto-differentiation and the
 [`ceres::Jet`](http://ceres-solver.org/automatic_derivatives.html#dual-numbers-jets) type
 to compute (2-3).
 
-Below are presented two small examples illustrating how `manif` can be used
+Below are presented two small examples illustrating how **manif** can be used
 with `Ceres`.
 
 ## Example : A group-abstract `LocalParameterization`
 
 Is shown here how one can implement a
-`ceres::LocalParameterization`-derived class using `manif`,
+`ceres::LocalParameterization`-derived class using **manif**,
 that does the
 <img src="https://latex.codecogs.com/svg.latex?\mathbf\mathcal{X}\oplus\mathbf\delta\bf&space;x"/>
-for any group implemented in `manif` passed as a template parameter.
+for any group implemented in **manif** passed as a template parameter.
 
 ```cpp
 template <typename _LieGroup>
@@ -154,8 +154,8 @@ using CeresLocalParameterizationSE3 = CeresLocalParameterizationFunctor<SE3d>;
 ## Example : A small Ceres problem
 
 This example highlights the use of the predefined `Ceres`
-helper classes available with `manif`.  
-In this example, we compute an average point from 4 points in `SE2`.
+helper classes available with **manif**.  
+In this example, we compute some average point from 4 points in `SE2`.
 
 ```cpp
 // Tell ceres not to take ownership of the raw pointers
