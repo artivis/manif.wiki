@@ -111,7 +111,7 @@ for any group implemented in **manif** passed as a template parameter.
 
 ```cpp
 template <typename _LieGroup>
-class CeresLocalParameterization
+class CeresLocalParameterizationFunctor
 {
   using LieGroup = _LieGroup;
   using Tangent  = typename _LieGroup::Tangent;
