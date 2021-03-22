@@ -1,38 +1,63 @@
-## Ceres
+# Ceres
 
-While the **manif** package computes Jacobians by differentiating with respect to a
-local perturbation on the tangent space, many non-linear solvers
-(including [Ceres](http://ceres-solver.org/)) expect them to be differentiated
-with respect to the underlying representation vector of the group element
-(e.g. wrt the quaternion parameters vector
-for <img src="https://latex.codecogs.com/svg.latex?SO(3)"/>).
+- [Ceres](#ceres)
+  - [Jacobians](#jacobians)
+  - [Example : A group-abstract LocalParameterization](#example--a-group-abstract-localparameterization)
+  - [Example : A small Ceres problem](#example--a-small-ceres-problem)
 
-Considering,  
+The **manif** package differentiates Jacobians with respect to a
+local perturbation on the tangent space.
+These Jacobians map tangent spaces, as described in [this paper][jsola18].
 
-<img src="https://latex.codecogs.com/svg.latex?\bf&space;x"/>: a group element (e.g. of SO(3)),  
-<img src="https://latex.codecogs.com/svg.latex?\delta\bf&space;x"/>: the error vector, defined tangent to the group at <img src="https://latex.codecogs.com/svg.latex?\bf&space;x"/>,  
-<img src="https://latex.codecogs.com/svg.latex?{\bf&space;e}=f({\bf&space;x+\delta\bf&space;x})"/>: an error function,
+However, many non-linear solvers
+(e.g. [Ceres][ceres]) expect functions to be differentiated with respect to the underlying
+representation vector of the group element
+(e.g. with respect to quaternion vector for `SO3`).
 
-one is interested in linearizing the error function,
+For this reason **manif** is compliant with [Ceres][ceres]
+auto-differentiation and the [`ceres::Jet`][ceres-jet] type.
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?f({\bf&space;x\oplus\delta\bf&space;x})\approx{\bf&space;e}+{\bf&space;J}_{\delta\bf&space;x}^{e}~\delta\bf&space;x&space;."/></a></center>&nbsp;
+For reference of the size of the Jacobians returned when using `ceres::Jet`,
+**manif** implements rotations in the following way:
+
+- SO(2) and SE(2): as a complex number with `real = cos(theta)` and `imag = sin(theta)` values.
+- SO(3), SE(3) and SE_2(3): as a unit quaternion, using the underlying `Eigen::Quaternion` type.
+
+Therefore, the respective Jacobian sizes using `ceres::Jet` are as follows:
+
+- ℝ(n) : size n
+- SO(2) : size 2
+- SO(3) : size 4
+- SE(2) : size 4
+- SE(3) : size 7
+- SE_2(3): size 10
+
+## Jacobians
+
+Considering,
+
+![x][latex2] a group element (e.g. S3),
+![omega][latex3] the vector tangent to the group at ![x][latex4],
+![f(x)][latex5] an error function,
+
+one is interested in expressing the Taylor series of the error function,
+
+![f(x(+)omega)][latex6]
 
 Therefore we have to compute the Jacobian
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{e}=\frac{\partial{\bf&space;e}}{\partial{\bf&space;x}}=\frac{\partial&space;f({\bf&space;x})}{\partial{\bf&space;x}}=\lim_{\delta\bf&space;x\to0}\frac{f({\bf&space;x}\oplus\delta\bf&space;x)\ominus&space;f({\bf&space;x})}{\delta\bf&space;x},&space;(1)"/></a></center>&nbsp;
+![J_e_omega][latex7]
 
-that is, **the Jacobian of <img src="https://latex.codecogs.com/svg.latex?f({\bf&space;x})"/>
-with respect to a perturbation on the tangent space**.
-With this, the
-state update is computed on the manifold's tangent space.
+the **Jacobian of** ![f(x)][latex8] **with respect to a perturbation on the tangent space**,
+so that the state update happens on the manifold tangent space.
 
-In the Ceres framework, the computation of this Jacobian is decoupled
-in two folds as explained hereafter.  
-The following terminology should sound familiar to Ceres users.
+In Ceres' framework, the computation of this Jacobian is decoupled
+in two folds as explained hereafter.
+The following terminology should sounds familiar to Ceres users.
 
-Ceres [`CostFunction`](http://ceres-solver.org/nnls_modeling.html#costfunction)
-is the class representing and implementing a function
-<img src="https://latex.codecogs.com/svg.latex?{\bf&space;e}=f({\bf&space;x})"/>, e.g.
+Ceres [`CostFunction`][ceres-costfunction]
+is the class representing and implementing a function ![f(x)][latex9],
+for instance,
 
 ```cpp
 class QuadraticCostFunction : public ceres::SizedCostFunction<1, 1> {
@@ -55,9 +80,9 @@ class QuadraticCostFunction : public ceres::SizedCostFunction<1, 1> {
 
 It produces the Jacobian,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{{\bf&space;x}\oplus\delta\bf&space;x}^{e}=\frac{\partial{\bf&space;e}}{\partial({\bf&space;x}\oplus\delta\bf&space;x)}=\lim_{\mathbf&space;h\to0}\frac{&space;f({\bf&space;x}+\mathbf&space;h)-f({\bf&space;x})}{\mathbf&space;h}.&space;(2)"/></a></center>&nbsp;
+![J_e_x(+)omega][latex10]
 
-In Ceres, a [`LocalParameterization`](http://ceres-solver.org/nnls_modeling.html#localparameterization) can be associated to a state.
+In Ceres, a [`LocalParameterization`][ceres-localparam] can be associated to a state.
 
 ```cpp
 Eigen::Quaterniond my_state;
@@ -74,44 +99,37 @@ problem_->SetParameterization(my_state.data(),
 ```
 
 The `LocalParameterization` class (and derived) performs the state update step
-of the optimization - the
-<img src="https://latex.codecogs.com/svg.latex?{\bf&space;x}\oplus\delta\bf&space;x"/>
-operation. While the function operates for any <img src="https://latex.codecogs.com/svg.latex?\mathbf\delta\bf&space;x"/>, its Jacobian is evaluated for
-<img src="https://latex.codecogs.com/svg.latex?\delta\bf&space;x=0"/>
-thus providing the Jacobian,
+of the optimization - the ![x(+)omega][latex11] operation.
+While the function operates for any ![omega][latex12],
+its Jacobian is evaluated for ![omega=0][latex13] thus providing the Jacobian,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{{\bf&space;x}\oplus\delta\bf&space;x}=\frac{\partial({\bf&space;x}\oplus\delta\bf&space;x)}{\partial\delta\bf&space;x}=\lim_{\delta\bf&space;x\to0}\frac{{\bf&space;x}\oplus(\delta\bf&space;x+\delta\bf&space;x)-{\bf&space;x}\oplus\mathbf\delta\bf&space;x}{\delta\bf&space;x}=\lim_{\delta\bf&space;x\to0}\frac{{\bf&space;x}\oplus\delta\bf&space;x-{\bf&space;x}}{\delta\bf&space;x}.&space;(3)"/></a></center>&nbsp;
+![J_x(+)w_w][latex14]
 
 Once both the `CostFunction` and `LocalParameterization`'s Jacobians are evaluated,
 `Ceres` internally computes `(1)` with the following product,
 
-<p align="center"><img src="https://latex.codecogs.com/svg.latex?{\bf&space;J}_{\delta\bf&space;x}^{e}={\bf&space;J}_{{\bf&space;x}\oplus\delta\bf&space;x}^{e}\time{\bf&space;J}_{\delta\bf&space;x}^{{\bf&space;x}\oplus\delta\bf&space;x}.&space;(4)"/></a></center>
+![J_e_w = J_e_x(+)omega * J_x(+)w_w][latex15]
 
 Voila.
 
-The intermediate Jacobians (2-3) that `Ceres` requires are **not** available in **manif**
+The intermediate Jacobians (2-3) that `Ceres` requires are **not** available in `manif`
 since it provide directly the final Jacobian detailed in `(1)`.
 
 However, one still wants to use `manif` with his `Ceres`-based project.
 For this reason, `manif` is compliant with `Ceres`
-auto-differentiation and the
-[`ceres::Jet`](http://ceres-solver.org/automatic_derivatives.html#dual-numbers-jets) type
-to compute (2-3).
+auto-differentiation and the [`ceres::Jet`][ceres-jet] type to compute (2-3).
 
-Below are presented two small examples illustrating how **manif** can be used
-with `Ceres`.
+Below are presented two small examples illustrating how `manif` can be used with `Ceres`.
 
-## Example : A group-abstract `LocalParameterization`
+## Example : A group-abstract LocalParameterization
 
 Is shown here how one can implement a
-`ceres::LocalParameterization`-derived class using **manif**,
-that does the
-<img src="https://latex.codecogs.com/svg.latex?\mathbf\mathcal{X}\oplus\mathbf\delta\bf&space;x"/>
-for any group implemented in **manif** passed as a template parameter.
+`ceres::LocalParameterization`-derived class using `manif`,
+that does the ![x(+)omega][latex16] for any group implemented in `manif` passed as a template parameter.
 
 ```cpp
 template <typename _LieGroup>
-class CeresLocalParameterizationFunctor
+class CeresLocalParameterization
 {
   using LieGroup = _LieGroup;
   using Tangent  = typename _LieGroup::Tangent;
@@ -154,8 +172,8 @@ using CeresLocalParameterizationSE3 = CeresLocalParameterizationFunctor<SE3d>;
 ## Example : A small Ceres problem
 
 This example highlights the use of the predefined `Ceres`
-helper classes available with **manif**.  
-In this example, we compute some average point from 4 points in `SE2`.
+helper classes available with `manif`.
+In this example, we compute an average point from 4 points in `SE2`.
 
 ```cpp
 // Tell ceres not to take ownership of the raw pointers
@@ -220,3 +238,29 @@ std::cout << "Average state:\nx:" << average_state.x()
           << "\nt:" << average_state.angle()
           << "\n\n";
 ```
+
+[//]: # (URLs)
+
+[jsola18]: http://arxiv.org/abs/1812.01537
+
+[ceres]: http://ceres-solver.org/
+[ceres-costfunction]: http://ceres-solver.org/nnls_modeling.html#costfunction
+[ceres-localparam]: http://ceres-solver.org/nnls_modeling.html#localparameterization
+[ceres-jet]: http://ceres-solver.org/automatic_derivatives.html#dual-numbers-jets
+
+[latex1]: https://latex.codecogs.com/svg.latex?SO^3
+[latex2]: https://latex.codecogs.com/svg.latex?\bf&amp;space;x
+[latex3]: https://latex.codecogs.com/svg.latex?\omega
+[latex4]: https://latex.codecogs.com/svg.latex?\bf&amp;space;x
+[latex5]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;e}=f({\bf&amp;space;x})
+[latex6]: https://latex.codecogs.com/svg.latex?f({\bf&amp;space;x\oplus\omega})\approx{\bf&amp;space;e}+{\bf&amp;space;J}_{\omega}^{e}~\omega&amp;space;.
+[latex7]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;J}_{\omega}^{e}=\frac{\delta{\bf&amp;space;e}}{\delta{\bf&amp;space;x}}=\frac{\delta&amp;space;f({\bf&amp;space;x})}{\delta{\bf&amp;space;x}}=\lim_{\omega\to0}\frac{f({\bf&amp;space;x}\oplus\omega)\ominus&amp;space;f({\bf&amp;space;x})}{\omega},&amp;space;(1)
+[latex8]: https://latex.codecogs.com/svg.latex?f({\bf&amp;space;x})
+[latex9]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;e}=f({\bf&amp;space;x})
+[latex10]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;J}_{{\bf&amp;space;x}\oplus\omega}^{e}=\frac{\delta{\bf&amp;space;e}}{\delta({\bf&amp;space;x}\oplus\omega)}=\lim_{\mathbf&amp;space;h\to0}\frac{&amp;space;f({\bf&amp;space;x}+\mathbf&amp;space;h)-f({\bf&amp;space;x})}{\mathbf&amp;space;h}.&amp;space;(2)
+[latex11]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;x}\oplus\mathbf\omega
+[latex12]: https://latex.codecogs.com/svg.latex?\mathbf\omega
+[latex13]: https://latex.codecogs.com/svg.latex?\omega=0
+[latex14]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;J}_{\omega}^{{\bf&amp;space;x}\oplus\omega}=\frac{\delta({\bf&amp;space;x}\oplus\omega)}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&amp;space;x}\oplus(\omega+\delta\omega)-{\bf&amp;space;x}\oplus\mathbf\omega}{\delta\omega}=\lim_{\delta\omega\to0}\frac{{\bf&amp;space;x}\oplus\delta\omega-{\bf&amp;space;x}}{\delta\omega}.&amp;space;(3)
+[latex15]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;J}_{\omega}^{e}={\bf&amp;space;J}_{{\bf&amp;space;x}\oplus\omega}^{e}\times{\bf&amp;space;J}_{\omega}^{{\bf&amp;space;x}\oplus\omega}.&amp;space;(4)
+[latex16]: https://latex.codecogs.com/svg.latex?{\bf&amp;space;x}\oplus\mathbf\omega
